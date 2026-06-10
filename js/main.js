@@ -44,18 +44,17 @@ if (filterButtons.length > 0) {
 }
 
 // Image Lightbox
-const projectImages = document.querySelectorAll('.project-image');
+const projectImages = document.querySelectorAll('.project-image img');
 const lightbox = document.getElementById('lightbox');
 const lightboxImg = document.getElementById('lightbox-img');
 const closeLightbox = document.querySelector('.close-lightbox');
 
 if (projectImages.length > 0) {
     projectImages.forEach(img => {
-        img.addEventListener('click', function() {
+        img.addEventListener('click', function(e) {
+            e.stopPropagation();
             lightbox.style.display = 'block';
-            
-            lightboxImg.src = 'https://via.placeholder.com/800x600?text=Project+Image';
-            
+            lightboxImg.src = this.src;
         });
     });
 }
@@ -66,10 +65,56 @@ if (closeLightbox) {
     });
 }
 
-lightbox.addEventListener('click', function(e) {
-    if (e.target === lightbox) {
-        lightbox.style.display = 'none';
-    }
-});
+if (lightbox) {
+    lightbox.addEventListener('click', function(e) {
+        if (e.target === lightbox) {
+            lightbox.style.display = 'none';
+        }
+    });
+}
 
 
+// Contact Form Validation (only runs if form exists on the page)
+const contactForm = document.getElementById('contact-form');
+
+if (contactForm) {
+    contactForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        let isValid = true;
+        
+        const name = document.getElementById('name');
+        const email = document.getElementById('email');
+        const message = document.getElementById('message');
+        
+        // Reset error messages
+        const nameError = document.getElementById('name-error');
+        const emailError = document.getElementById('email-error');
+        const messageError = document.getElementById('message-error');
+        
+        if (nameError) nameError.style.display = 'none';
+        if (emailError) emailError.style.display = 'none';
+        if (messageError) messageError.style.display = 'none';
+        
+        if (!name.value.trim()) {
+            if (nameError) nameError.style.display = 'block';
+            isValid = false;
+        }
+        
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailPattern.test(email.value)) {
+            if (emailError) emailError.style.display = 'block';
+            isValid = false;
+        }
+        
+        if (!message.value.trim()) {
+            if (messageError) messageError.style.display = 'block';
+            isValid = false;
+        }
+        
+        if (isValid) {
+            alert('Message sent!');
+            contactForm.reset();
+        }
+    });
+}
